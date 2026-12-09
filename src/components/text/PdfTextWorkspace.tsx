@@ -120,7 +120,7 @@ export function PdfTextWorkspace() {
   return (
     <div className="page-wrap animate-fadeIn space-y-8">
       <section className="space-y-3">
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           {mode === "pdf-to-text" ? "PDF to Text (and back)" : "Text to PDF (and back)"}
         </h1>
         <p className="max-w-2xl text-ink-muted dark:text-slate-300">
