@@ -48,8 +48,9 @@ export function ImageToTextTool() {
       <FileDropzone
         multiple={false}
         accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+        fileSelectionText="Choose a PNG, JPG, WebP, or GIF image"
         onFilesSelected={handleFile}
-        helperText="Select an image (PNG/JPG/WebP/GIF) and we’ll extract text in your browser."
+        helperText="We’ll extract text from the selected image in your browser."
         label="Drop image here or click to browse"
         showProBatchHint
       />
@@ -70,6 +71,7 @@ export function ImageToTextTool() {
             </button>
           </div>
           <textarea
+            aria-label="Extracted image text"
             className="field-input h-64 resize-y text-sm"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -79,4 +81,3 @@ export function ImageToTextTool() {
     </div>
   );
 }
-

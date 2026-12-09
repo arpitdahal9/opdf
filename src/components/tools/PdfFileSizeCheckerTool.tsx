@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { FileDropzone } from "@/components/shared/FileDropzone";
 import { fileToUint8Array, formatFileSize, getFriendlyPdfError } from "@/lib/utils";
+import { trackUsage } from "@/lib/usage";
 
 export function PdfFileSizeCheckerTool() {
   const [result, setResult] = useState<{ fileName: string; fileSize: number } | null>(null);
@@ -17,6 +18,7 @@ export function PdfFileSizeCheckerTool() {
     try {
       await fileToUint8Array(file);
       setResult({ fileName: file.name, fileSize: file.size });
+      trackUsage("pdf-file-size-checker");
     } catch (err) {
       setError(getFriendlyPdfError(err));
     }

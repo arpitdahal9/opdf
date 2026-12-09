@@ -52,6 +52,9 @@ export default function PricingPage() {
               Start free. Upgrade when you need more. SmallPDF costs $120/year. iLovePDF costs
               $48/year. We offer $4/month or $49.95 once, forever.
             </p>
+            <p className="text-center text-sm text-gray-600 dark:text-gray-300">
+              Sign in is required for Pro access. Checkout opens securely from this page through RevenueCat.
+            </p>
           </section>
 
           <section id="lifetime" className="grid gap-6 sm:grid-cols-2">

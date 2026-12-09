@@ -366,7 +366,7 @@ export function SplitWorkspace({ variant }: { variant?: "extract" | "delete" } =
                   <div className="text-sm text-ink-muted dark:text-slate-300">
                     {selectedItems.length} page{selectedItems.length === 1 ? "" : "s"} remaining
                   </div>
-                  <div className="text-xs text-ink-muted/80 dark:text-slate-400">
+                  <div className="text-xs text-gray-600 dark:text-gray-300">
                     Tip: click the X on any page thumbnail to remove it.
                   </div>
                 </div>

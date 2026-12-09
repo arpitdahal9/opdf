@@ -3,6 +3,13 @@ import { PDFDocument } from "pdf-lib";
 import { twMerge } from "tailwind-merge";
 
 import type { PdfDocumentState } from "@/types/pdf";
+import { trackUsage } from "@/lib/usage";
+
+function trackCurrentTool() {
+  if (typeof window === "undefined") return;
+  const slug = window.location.pathname.split("/").filter(Boolean).join("-") || "home";
+  trackUsage(slug);
+}
 
 /** UUID v4. Uses crypto.randomUUID() when available, else getRandomValues() for mobile/older browsers. */
 export function randomUUID(): string {
@@ -61,6 +68,7 @@ export function downloadPDF(pdfBytes: Uint8Array, filename: string) {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
+  trackCurrentTool();
 }
 
 export async function fileToUint8Array(file: File) {
@@ -99,6 +107,7 @@ export function downloadBytes(bytes: Uint8Array, filename: string, mimeType: str
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
+  trackCurrentTool();
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -108,6 +117,7 @@ export function downloadBlob(blob: Blob, filename: string) {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
+  trackCurrentTool();
 }
 
 export async function loadPdfFile(file: File): Promise<PdfDocumentState> {

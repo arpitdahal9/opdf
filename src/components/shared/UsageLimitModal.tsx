@@ -7,7 +7,7 @@ import { FREE_DAILY_LIMIT, hoursUntilReset } from "@/lib/usage";
 interface UsageLimitModalProps {
   usedToday: number;
   limit?: number;
-  onClose: () => void;
+  onClose: (() => void) | null;
 }
 
 export function UsageLimitModal({
@@ -50,13 +50,13 @@ export function UsageLimitModal({
             Your limit resets in {hours} {hours === 1 ? "hour" : "hours"}.
           </p>
         </div>
-        <button
+        {onClose && <button
           type="button"
           onClick={onClose}
           className="mt-4 w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
           Maybe later
-        </button>
+        </button>}
       </div>
     </div>
   );
