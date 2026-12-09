@@ -180,8 +180,9 @@ export function ImageToPdfWorkspace() {
         multiple
         onFilesSelected={(files) => void handleFilesSelected(files)}
         accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+        fileSelectionText="Choose one or more JPG, PNG, WebP, or GIF images"
         label="Drop images here or click to browse"
-        helperText="Upload JPG, PNG, WebP, or GIF images (up to 100 MB each). They will become pages in your PDF."
+        helperText="Each selected image will become a page in your PDF."
         showProBatchHint
       />
 
@@ -200,4 +201,3 @@ export function ImageToPdfWorkspace() {
     </div>
   );
 }
-

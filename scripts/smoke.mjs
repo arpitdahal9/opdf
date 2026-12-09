@@ -64,7 +64,7 @@ const routes = [
   { route: "/merge/", heading: "Merge PDF Files", file: "smoke.pdf" },
   { route: "/split/", heading: "Split PDF", file: "smoke.pdf" },
   { route: "/delete-pdf-pages/", heading: "Delete PDF Pages", file: "smoke.pdf" },
-  { route: "/extract-pdf-pages/", heading: "Split PDF", file: "smoke.pdf" },
+  { route: "/extract-pdf-pages/", heading: "Extract PDF Pages", file: "smoke.pdf" },
   { route: "/organize-pdf/", heading: "Organize PDF", file: "smoke.pdf" },
   { route: "/rotate/", heading: "Rotate PDF Pages", file: "smoke.pdf" },
   { route: "/reorder/", heading: "Reorder PDF Pages", file: "smoke.pdf" },

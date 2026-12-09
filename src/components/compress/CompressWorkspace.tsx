@@ -131,7 +131,7 @@ export function CompressWorkspace() {
         onFilesSelected={handleFilesSelected}
         accept="application/pdf"
         label="Drop PDF here or click to browse"
-        helperText="Upload a single PDF up to 100 MB."
+        helperText="Choose a compression level above, then download the optimized PDF."
         showProBatchHint
       />
 
