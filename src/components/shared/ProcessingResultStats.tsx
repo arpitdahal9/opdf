@@ -38,15 +38,14 @@ export function ProcessingResultStats({
 
       <div className="flex flex-col items-end gap-1">
         {processingTimeMs != null ? (
-          <p className="text-sm font-semibold text-emerald-400">
+          <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
             Processed in {formatDurationMs(processingTimeMs)}
           </p>
         ) : null}
         {reductionPercent != null ? (
-          <p className="text-sm font-semibold text-emerald-300">Reduced by {reductionPercent}%</p>
+          <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Reduced by {reductionPercent}%</p>
         ) : null}
       </div>
     </div>
   );
 }
-

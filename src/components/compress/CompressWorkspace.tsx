@@ -142,7 +142,7 @@ export function CompressWorkspace() {
       ) : null}
 
       {note ? (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {note}
         </div>
       ) : null}
@@ -177,4 +177,3 @@ export function CompressWorkspace() {
     </div>
   );
 }
-

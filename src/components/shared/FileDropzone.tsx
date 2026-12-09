@@ -28,6 +28,7 @@ export function FileDropzone({
   const { handleFiles, error } = useFileUpload({
     multiple,
     maxSizeMB,
+    accept,
     onFilesSelected,
   });
 
@@ -115,7 +116,7 @@ export function FileDropzone({
       </p>
 
       {error ? (
-        <div className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div role="alert" aria-live="assertive" className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : null}

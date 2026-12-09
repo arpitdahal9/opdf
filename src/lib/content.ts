@@ -32,6 +32,24 @@ export const allTools: ToolItem[] = [
     description: "Extract pages from a PDF. Select pages or ranges.",
   },
   {
+    slug: "delete-pdf-pages",
+    path: "/delete-pdf-pages",
+    name: "Delete PDF pages",
+    description: "Remove unwanted pages from a PDF and download the remaining pages.",
+  },
+  {
+    slug: "extract-pdf-pages",
+    path: "/extract-pdf-pages",
+    name: "Extract PDF pages",
+    description: "Save selected pages or page ranges as a separate PDF.",
+  },
+  {
+    slug: "organize-pdf",
+    path: "/organize-pdf",
+    name: "Organize PDF",
+    description: "Reorder and remove pages before saving an organized PDF.",
+  },
+  {
     slug: "rotate",
     path: "/rotate",
     name: "Rotate PDF",
@@ -59,7 +77,7 @@ export const allTools: ToolItem[] = [
     slug: "redact-pdf",
     path: "/redact-pdf",
     name: "Redact PDF",
-    description: "Permanently black out sensitive text and areas in your PDF.",
+    description: "Permanently cover sensitive content. Output pages are flattened to remove hidden text.",
   },
 ];
 
@@ -162,7 +180,4 @@ export const staticRoutes = [
   "/converter",
   "/about",
   "/pricing",
-  "/delete-pdf-pages",
-  "/extract-pdf-pages",
-  "/organize-pdf",
 ];

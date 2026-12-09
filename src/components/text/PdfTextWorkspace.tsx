@@ -176,12 +176,14 @@ export function PdfTextWorkspace() {
           {text && !processing ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Extracted text</h2>
+                <h2 id="pdf-extracted-text-label" className="text-sm font-semibold text-gray-900 dark:text-white">Extracted text</h2>
                 <button type="button" className="secondary-button text-xs" onClick={handleDownloadText}>
                   Download as .txt
                 </button>
               </div>
               <textarea
+                id="pdf-extracted-text"
+                aria-labelledby="pdf-extracted-text-label"
                 className="field-input h-64 resize-y text-sm"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -218,4 +220,3 @@ export function PdfTextWorkspace() {
     </div>
   );
 }
-

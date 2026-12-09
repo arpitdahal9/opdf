@@ -11,6 +11,7 @@ import {
   Shrink,
   Menu,
   Minimize2,
+  Moon,
   PenLine,
   Shield,
   type LucideIcon,
@@ -18,11 +19,12 @@ import {
   Scissors,
   Workflow,
   X,
+  Sun,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
@@ -43,6 +45,9 @@ const blueLinkHrefs = new Set([
 const pdfTools: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/merge", label: "Merge PDF", icon: Workflow },
   { href: "/split", label: "Split PDF", icon: Scissors },
+  { href: "/delete-pdf-pages", label: "Delete PDF pages", icon: FileText },
+  { href: "/extract-pdf-pages", label: "Extract PDF pages", icon: Scissors },
+  { href: "/organize-pdf", label: "Organize PDF", icon: ArrowUpDown },
   { href: "/rotate", label: "Rotate PDF", icon: RotateCw },
   { href: "/reorder", label: "Reorder PDF", icon: ArrowUpDown },
   { href: "/compress", label: "Compress PDF", icon: Minimize2 },
@@ -189,6 +194,44 @@ function Dropdown({
   );
 }
 
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
+
+function ThemeToggle() {
+  const isDark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
+
+  const toggleTheme = () => {
+    const nextIsDark = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", nextIsDark);
+    document.documentElement.classList.toggle("light", !nextIsDark);
+    window.localStorage.setItem("theme", nextIsDark ? "dark" : "light");
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={isDark}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+    >
+      {isDark ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
+    </button>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const lang = useLanguage();
@@ -211,7 +254,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-white dark:bg-gray-900">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2 min-w-0">
+        <Link href="/" aria-label="PleaseFixMyPDF.com home" className="flex shrink-0 items-center gap-2 min-w-0">
           <span className="relative flex h-12 w-12 shrink-0 items-center justify-center">
             <Image
               src="/logo.png"
@@ -260,6 +303,7 @@ export function Navbar() {
           />
         </nav>
         <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
           <Link
             href="/pricing"
             className="hidden lg:inline-block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"

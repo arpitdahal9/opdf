@@ -119,7 +119,6 @@ export function SignPdfWorkspace() {
       const previews: PagePreview[] = [];
       for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
         // Use a slightly lower scale for faster, smaller thumbnails.
-        // eslint-disable-next-line no-await-in-loop
         const url = await renderPdfPageToImage(bytes, pageIndex, { format: "jpeg", scale: 1.2 });
         previews.push({ pageIndex, url });
       }
@@ -334,7 +333,6 @@ export function SignPdfWorkspace() {
                           />
                           {pagePlacements.map((placement, index) => (
                             <div
-                              // eslint-disable-next-line react/no-array-index-key
                               key={index}
                               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-primary bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary shadow-sm"
                               style={{
@@ -514,4 +512,3 @@ export function SignPdfWorkspace() {
     </div>
   );
 }
-
