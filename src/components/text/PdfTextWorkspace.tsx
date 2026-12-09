@@ -184,6 +184,7 @@ export function PdfTextWorkspace() {
                 </button>
               </div>
               <textarea
+                aria-label="Extracted PDF text"
                 className="field-input h-64 resize-y text-sm"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -198,7 +199,11 @@ export function PdfTextWorkspace() {
               {error}
             </div>
           ) : null}
+          <label htmlFor="text-to-pdf-input" className="text-sm font-semibold text-gray-900 dark:text-white">
+            Text to convert to PDF
+          </label>
           <textarea
+            id="text-to-pdf-input"
             className="field-input h-64 resize-y text-sm"
             placeholder="Paste or type your text here..."
             value={text}

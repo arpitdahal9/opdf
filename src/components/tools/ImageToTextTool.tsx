@@ -70,6 +70,7 @@ export function ImageToTextTool() {
             </button>
           </div>
           <textarea
+            aria-label="Extracted image text"
             className="field-input h-64 resize-y text-sm"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -79,4 +80,3 @@ export function ImageToTextTool() {
     </div>
   );
 }
-

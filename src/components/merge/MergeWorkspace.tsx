@@ -3,6 +3,7 @@
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -10,9 +11,9 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, FileText, LayoutGrid, List, Move, Plus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
+import { ChevronDown, FileText, LayoutGrid, List, Move, MoveDown, MoveUp, Plus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
 import { FileDropzone } from "@/components/shared/FileDropzone";
@@ -38,12 +39,18 @@ import type { PdfPageItem, UploadedPdfFile } from "@/types/pdf";
 function SortableMergePage({
   item,
   position,
+  canMoveUp,
+  canMoveDown,
   onRotate,
+  onMove,
   sourceLabel,
 }: {
   item: PdfPageItem;
   position: number;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onRotate: (pageId: string, delta: number) => void;
+  onMove: (pageId: string, direction: -1 | 1) => void;
   sourceLabel?: string;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -73,6 +80,26 @@ function SortableMergePage({
           {...listeners}
         >
           <Move className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          className="secondary-button min-h-10 w-10 px-2"
+          aria-label={`Move page ${position} up`}
+          title="Move page up"
+          disabled={!canMoveUp}
+          onClick={() => onMove(item.id, -1)}
+        >
+          <MoveUp className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          className="secondary-button min-h-10 w-10 px-2"
+          aria-label={`Move page ${position} down`}
+          title="Move page down"
+          disabled={!canMoveDown}
+          onClick={() => onMove(item.id, 1)}
+        >
+          <MoveDown className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -117,7 +144,10 @@ function getContiguousGroups(items: PdfPageItem[]) {
 export function MergeWorkspace() {
   const { isPro } = usePro();
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   const [files, setFiles] = useState<UploadedPdfFile[]>([]);
   const [pageItems, setPageItems] = useState<PdfPageItem[]>([]);
   const [expandedFileIds, setExpandedFileIds] = useState<Set<string>>(new Set());
@@ -185,6 +215,15 @@ export function MergeWorkspace() {
     setPageItems((current) => {
       const oldIndex = current.findIndex((item) => item.id === active.id);
       const newIndex = current.findIndex((item) => item.id === over.id);
+      return arrayMove(current, oldIndex, newIndex);
+    });
+  };
+
+  const handleMovePage = (pageId: string, direction: -1 | 1) => {
+    setPageItems((current) => {
+      const oldIndex = current.findIndex((item) => item.id === pageId);
+      const newIndex = oldIndex + direction;
+      if (oldIndex < 0 || newIndex < 0 || newIndex >= current.length) return current;
       return arrayMove(current, oldIndex, newIndex);
     });
   };
@@ -347,6 +386,9 @@ export function MergeWorkspace() {
                         key={item.id}
                         item={item}
                         position={index + 1}
+                        canMoveUp={index > 0}
+                        canMoveDown={index < pageItems.length - 1}
+                        onMove={handleMovePage}
                         onRotate={(pageId, delta) => {
                           setPageItems((current) => updatePageItemRotation(current, pageId, delta));
                         }}
@@ -359,7 +401,6 @@ export function MergeWorkspace() {
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {groups.map((group) => {
                   const isExpanded = expandedFileIds.has(group.sourceFileId);
-                  const firstPage = group.items[0];
                   return (
                     <section
                       key={group.sourceFileId}
@@ -412,32 +453,30 @@ export function MergeWorkspace() {
                             </div>
                           </div>
                           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
-                            {group.items.map((item) => (
-                              <SortableMergePage
-                                key={item.id}
-                                item={item}
-                                position={pageItems.findIndex((page) => page.id === item.id) + 1}
-                                onRotate={(pageId, delta) => {
-                                  setPageItems((current) => updatePageItemRotation(current, pageId, delta));
-                                }}
-                              />
-                            ))}
+                            {group.items.map((item) => {
+                              const index = pageItems.findIndex((page) => page.id === item.id);
+                              return (
+                                <SortableMergePage
+                                  key={item.id}
+                                  item={item}
+                                  position={index + 1}
+                                  canMoveUp={index > 0}
+                                  canMoveDown={index < pageItems.length - 1}
+                                  onMove={handleMovePage}
+                                  onRotate={(pageId, delta) => {
+                                    setPageItems((current) => updatePageItemRotation(current, pageId, delta));
+                                  }}
+                                />
+                              );
+                            })}
                           </div>
                         </>
                       ) : (
-                        <div
-                          role="button"
-                          tabIndex={0}
+                        <button
+                          type="button"
                           onClick={() => toggleExpanded(group.sourceFileId)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              toggleExpanded(group.sourceFileId);
-                            }
-                          }}
-                          className="glass-panel flex h-full cursor-pointer flex-col justify-between gap-3 p-4 transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                          className="glass-panel flex h-full w-full cursor-pointer flex-col justify-between gap-3 p-4 text-left transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                           title="Expand to see pages"
-                          aria-label={`Expand ${group.sourceFileName} to see its ${group.items.length} pages`}
                         >
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -463,7 +502,7 @@ export function MergeWorkspace() {
                               Expand pages
                             </span>
                           </div>
-                        </div>
+                        </button>
                       )}
                     </section>
                   );
