@@ -55,12 +55,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="light" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try { const stored = localStorage.getItem("theme"); const dark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.classList.toggle("dark", dark); document.documentElement.classList.toggle("light", !dark); } catch {}`,
+          }}
+        />
+      </head>
       <body className={`${inter.className} ${displaySerif.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }}
         />
-        <div className="app-shell flex min-h-screen flex-col bg-background">
+        <div className="app-shell flex min-h-screen flex-col bg-background dark:bg-darkbg">
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

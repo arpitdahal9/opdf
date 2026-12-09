@@ -106,7 +106,7 @@ export function CompressWorkspace() {
 
       <section className="glass-panel flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-white">Compression level</p>
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">Compression level</p>
           <p className="text-xs text-ink-muted">
             Medium keeps more detail. High is more aggressive and usually gives the smallest files.
           </p>
@@ -131,7 +131,7 @@ export function CompressWorkspace() {
         onFilesSelected={handleFilesSelected}
         accept="application/pdf"
         label="Drop PDF here or click to browse"
-        helperText="Upload a single PDF up to 100 MB."
+        helperText="Choose a compression level above, then download the optimized PDF."
         showProBatchHint
       />
 
@@ -142,7 +142,7 @@ export function CompressWorkspace() {
       ) : null}
 
       {note ? (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {note}
         </div>
       ) : null}
@@ -177,4 +177,3 @@ export function CompressWorkspace() {
     </div>
   );
 }
-

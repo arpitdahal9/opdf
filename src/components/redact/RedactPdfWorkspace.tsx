@@ -1,11 +1,11 @@
 "use client";
 
-import { PDFDocument, rgb } from "pdf-lib";
 import { Download, Eraser, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { FileDropzone } from "@/components/shared/FileDropzone";
 import { ProcessingSpinner } from "@/components/shared/ProcessingSpinner";
+import { flattenPdfWithRedactions } from "@/lib/pdf/redact";
 import { downloadPDF, formatFileSize, getFriendlyPdfError, loadPdfFile } from "@/lib/utils";
 import type { PdfDocumentState } from "@/types/pdf";
 
@@ -54,6 +54,7 @@ export function RedactPdfWorkspace() {
   const [stageWidth, setStageWidth] = useState(0);
   const [loadingPage, setLoadingPage] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -261,23 +262,12 @@ export function RedactPdfWorkspace() {
       return;
     }
     setProcessing(true);
+    setProcessingProgress(0);
     setError(null);
     try {
-      const pdfDoc = await PDFDocument.load(document.bytes.slice(0));
-      for (const box of boxes) {
-        const page = pdfDoc.getPage(box.page - 1);
-        const pageHeight = page.getHeight();
-        const pdfY = pageHeight - box.y - box.height;
-        page.drawRectangle({
-          x: box.x,
-          y: pdfY,
-          width: box.width,
-          height: box.height,
-          color: rgb(0, 0, 0),
-          borderWidth: 0,
-        });
-      }
-      const out = new Uint8Array(await pdfDoc.save());
+      const out = await flattenPdfWithRedactions(document.bytes, document.pageCount, boxes, (done, total) => {
+        setProcessingProgress(Math.round((done / total) * 100));
+      });
       downloadPDF(out, `${document.baseName}_redacted.pdf`);
     } catch (err) {
       setError(getFriendlyPdfError(err));
@@ -296,7 +286,7 @@ export function RedactPdfWorkspace() {
           </p>
         </section>
         {error ? (
-          <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</div>
+          <div role="alert" aria-live="assertive" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</div>
         ) : null}
         <FileDropzone multiple={false} onFilesSelected={handleFile} showProBatchHint />
       </div>
@@ -319,12 +309,12 @@ export function RedactPdfWorkspace() {
       <section className="space-y-2">
         <h1 className="text-3xl font-bold">Redact PDF</h1>
         <p className="text-sm text-ink-muted dark:text-slate-300">
-          Your file never leaves your browser. Redactions are permanent and cannot be undone after download.
+            Your file stays in your browser. The downloaded PDF permanently burns in the redactions and flattens each page.
         </p>
       </section>
 
       {error ? (
-        <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</div>
+          <div role="alert" aria-live="assertive" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</div>
       ) : null}
 
       <div className="grid gap-0 overflow-hidden rounded-xl border border-border bg-white dark:border-gray-700 dark:bg-gray-900 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -402,7 +392,7 @@ export function RedactPdfWorkspace() {
           <div className="text-lg font-semibold text-gray-900 dark:text-white">Redaction tools</div>
 
           <div className="rounded-lg border border-border bg-gray-50 p-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-300">
-            Draw boxes over content to permanently black it out in the downloaded PDF.
+            Draw boxes over content to permanently cover it in the downloaded PDF. Pages are flattened to images, so text is no longer selectable and document metadata is removed.
           </div>
 
           <div className="grid gap-3">
@@ -445,7 +435,21 @@ export function RedactPdfWorkspace() {
       </div>
 
       {loadingPage ? <ProcessingSpinner label="Rendering page preview..." /> : null}
-      {processing ? <ProcessingSpinner label="Applying permanent redactions..." /> : null}
+      {processing ? (
+        <div aria-live="polite">
+          <ProcessingSpinner label={`Flattening pages and applying redactions… ${processingProgress}%`} />
+          <div
+            role="progressbar"
+            aria-label="Applying secure redactions"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={processingProgress}
+            className="mx-auto mt-2 h-2 max-w-md overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+          >
+            <div className="h-full bg-primary transition-all" style={{ width: `${processingProgress}%` }} />
+          </div>
+        </div>
+      ) : null}
 
       <div className="rounded-xl border border-border bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -472,4 +476,3 @@ export function RedactPdfWorkspace() {
     </div>
   );
 }
-

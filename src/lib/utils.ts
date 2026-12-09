@@ -22,7 +22,7 @@ export function randomUUID(): string {
 }
 
 export const PDF_PROCESSING_ERROR_MESSAGE =
-  "This PDF couldn't be processed. It may be password-protected or corrupted.";
+  "This PDF could not be opened. It may be password-protected, damaged, or use a feature this browser tool does not support. Remove any password and try an uncorrupted PDF.";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -76,11 +76,19 @@ export function getFriendlyPdfError(error: unknown) {
   const lower = message.toLowerCase();
 
   if (lower.includes("password") || lower.includes("encrypted")) {
+    return "This PDF is password-protected. Remove the password, then try again.";
+  }
+
+  if (lower.includes("memory") || lower.includes("allocation") || lower.includes("out of memory")) {
+    return "This PDF is too large for the available device memory. Try a smaller file or a desktop browser.";
+  }
+
+  if (/pdf|xref|cross-reference|parser|unexpected eof|invalid object|corrupt|stream/i.test(message)) {
     return PDF_PROCESSING_ERROR_MESSAGE;
   }
 
-  // For non-password issues, surface the original error if we have one.
-  if (message) {
+  // Keep concise application errors, but do not expose long parser internals.
+  if (message && message.length <= 180 && !/[{}\n]/.test(message)) {
     return message;
   }
 

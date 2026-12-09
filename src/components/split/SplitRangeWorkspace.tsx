@@ -102,7 +102,7 @@ function RangePreview({
   );
 }
 
-export function SplitRangeWorkspace() {
+export function SplitRangeWorkspace({ operation = "split" }: { operation?: "split" | "extract" }) {
   const [document, setDocument] = useState<PdfDocumentState | null>(null);
   const [tab, setTab] = useState<SplitTab>("pages");
   const [mode, setMode] = useState<SplitMode>("custom");
@@ -113,6 +113,7 @@ export function SplitRangeWorkspace() {
   const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pageTitle = operation === "extract" ? "Extract PDF Pages" : "Split PDF";
 
   const totalPages = document?.pageCount ?? 0;
 
@@ -236,9 +237,11 @@ export function SplitRangeWorkspace() {
     return (
       <div className="page-wrap animate-fadeIn space-y-8">
         <section className="space-y-3">
-          <h1 className="text-3xl font-bold">Split PDF</h1>
+          <h1 className="text-3xl font-bold">{pageTitle}</h1>
           <p className="max-w-2xl text-ink-muted dark:text-slate-300">
-            Split a PDF by page ranges. Define custom ranges or split into fixed-size chunks — all in your browser.
+            {operation === "extract"
+              ? "Select pages or page ranges to extract into new PDF files, directly in your browser."
+              : "Split a PDF by page ranges. Define custom ranges or split into fixed-size chunks — all in your browser."}
           </p>
         </section>
 
@@ -256,7 +259,7 @@ export function SplitRangeWorkspace() {
   return (
     <div className="page-wrap animate-fadeIn space-y-5">
       <section className="space-y-1">
-        <h1 className="text-3xl font-bold">Split</h1>
+        <h1 className="text-3xl font-bold">{pageTitle}</h1>
       </section>
 
       {error ? (
@@ -574,4 +577,3 @@ export function SplitRangeWorkspace() {
     </div>
   );
 }
-

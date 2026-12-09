@@ -13,6 +13,7 @@ import {
   Shield,
   RotateCw,
   Scissors,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,12 +24,12 @@ import { allConversions, allTools } from "@/lib/content";
 export const metadata: Metadata = {
   title: "All PDF Tools — Merge, Split, Convert, Compress | PleaseFixMyPDF.com",
   description:
-    "Every PDF tool in one place: merge, split, rotate, reorder, compress, Word to PDF, PDF to Word, image to PDF. All run in your browser.",
+    "Every PDF tool in one place: merge, split, delete, extract, organize, rotate, reorder, compress, convert, sign, redact, and more.",
   alternates: { canonical: "https://pleasefixmypdf.com/tools/" },
   openGraph: {
     title: "All PDF Tools — Merge, Split, Convert, Compress | PleaseFixMyPDF.com",
     description:
-      "Every PDF tool in one place: merge, split, rotate, reorder, compress, Word to PDF, PDF to Word, image to PDF. All run in your browser.",
+      "Every PDF tool in one place: merge, split, delete, extract, organize, rotate, reorder, compress, convert, sign, redact, and more.",
     url: "https://pleasefixmypdf.com/tools/",
   },
 };
@@ -36,6 +37,9 @@ export const metadata: Metadata = {
 const toolIcons: Record<string, LucideIcon> = {
   merge: Merge,
   split: Scissors,
+  "delete-pdf-pages": Trash2,
+  "extract-pdf-pages": Scissors,
+  "organize-pdf": Move,
   rotate: RotateCw,
   reorder: Move,
   compress: Minimize2,

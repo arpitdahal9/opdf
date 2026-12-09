@@ -128,10 +128,11 @@ export function ConvertWorkspace({ fixedMode, title, description }: ConvertWorks
         multiple={false}
         onFilesSelected={handleFilesSelected}
         accept={accept}
+        fileSelectionText={isWordToPdf ? "Choose a single DOCX file" : "Choose a single PDF file"}
         label={isWordToPdf ? "Drop DOCX here or click to browse" : "Drop PDF here or click to browse"}
         helperText={
           isWordToPdf
-            ? "Upload a .docx Word document (max 100 MB)."
+            ? "Upload a .docx Word document to convert it to PDF."
             : "Upload a PDF document to extract its text into a .docx file."
         }
         showProBatchHint
@@ -170,4 +171,3 @@ export function ConvertWorkspace({ fixedMode, title, description }: ConvertWorks
     </div>
   );
 }
-
