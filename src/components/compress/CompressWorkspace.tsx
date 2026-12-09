@@ -106,7 +106,7 @@ export function CompressWorkspace() {
 
       <section className="glass-panel flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-white">Compression level</p>
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">Compression level</p>
           <p className="text-xs text-ink-muted">
             Medium keeps more detail. High is more aggressive and usually gives the smallest files.
           </p>

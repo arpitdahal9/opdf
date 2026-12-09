@@ -67,7 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }}
         />
-        <div className="app-shell flex min-h-screen flex-col bg-background">
+        <div className="app-shell flex min-h-screen flex-col bg-background dark:bg-darkbg">
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

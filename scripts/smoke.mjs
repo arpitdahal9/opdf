@@ -192,12 +192,28 @@ try {
         }
       }
 
+      if (item.route === "/merge/") {
+        await page.getByRole("button", { name: /smoke\.pdf/ }).first().click();
+        await page.getByRole("button", { name: "Move page 2 up" }).click();
+        await page.getByRole("button", { name: "Move page 1 down" }).click();
+      }
+
       await page.addScriptTag({ content: axe.source });
       const axeResults = await page.evaluate(async () => {
         const results = await window.axe.run(document, {
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
         });
-        return results.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length }));
+        return results.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.map((node) => ({
+            target: node.target,
+            html: node.html,
+            visibleText: document.querySelector(node.target[0])?.textContent?.trim(),
+            ariaLabel: document.querySelector(node.target[0])?.getAttribute("aria-label"),
+            failureSummary: node.failureSummary,
+          })),
+        }));
       });
       for (const violation of axeResults) axeCounts[violation.impact ?? "unknown"] = (axeCounts[violation.impact ?? "unknown"] ?? 0) + 1;
 

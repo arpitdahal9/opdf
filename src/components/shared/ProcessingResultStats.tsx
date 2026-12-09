@@ -23,7 +23,7 @@ export function ProcessingResultStats({
   return (
     <div className="glass-panel flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
       <div className="space-y-1">
-        <p className="font-semibold text-white">Processing stats</p>
+        <p className="font-semibold text-gray-900 dark:text-white">Processing stats</p>
         <p className="text-ink-muted">
           {hasBefore ? `Original: ${formatFileSize(beforeSize as number)}` : null}
           {hasBefore && hasAfter ? " · " : null}

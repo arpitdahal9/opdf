@@ -461,17 +461,10 @@ export function MergeWorkspace() {
                           </div>
                         </>
                       ) : (
-                        <div
-                          role="button"
-                          tabIndex={0}
+                        <button
+                          type="button"
                           onClick={() => toggleExpanded(group.sourceFileId)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              toggleExpanded(group.sourceFileId);
-                            }
-                          }}
-                          className="glass-panel flex h-full cursor-pointer flex-col justify-between gap-3 p-4 transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                          className="glass-panel flex h-full w-full cursor-pointer flex-col justify-between gap-3 p-4 text-left transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                           title="Expand to see pages"
                         >
                           <div className="flex items-center gap-3">
@@ -498,7 +491,7 @@ export function MergeWorkspace() {
                               Expand pages
                             </span>
                           </div>
-                        </div>
+                        </button>
                       )}
                     </section>
                   );
