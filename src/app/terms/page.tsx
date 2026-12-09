@@ -54,7 +54,7 @@ export default function TermsPage() {
 
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">3. Payments and refunds</h2>
           <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-300">
-            <li>Payments are processed securely by our payment provider (LemonSqueezy) on our behalf.</li>
+            <li>Payments are processed securely by our payment provider (RevenueCat / Stripe) on our behalf.</li>
             <li>
               Because the product is delivered digitally, refunds are handled on a case‑by‑case basis. If something
               doesn&apos;t work as expected, contact us and we&apos;ll do our best to make it right.
@@ -87,4 +87,3 @@ export default function TermsPage() {
     </>
   );
 }
-

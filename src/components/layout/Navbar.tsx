@@ -26,6 +26,7 @@ import { useEffect, useState } from "react";
 
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 
 const redLinkHrefs = new Set(["/split", "/reorder", "/pdf-to-word", "/compress", "/redact-pdf"]);
 const blueLinkHrefs = new Set([
@@ -211,7 +212,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-white dark:bg-gray-900">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2 min-w-0">
+        <Link href="/" aria-label="PleaseFixMyPDF.com home" className="flex shrink-0 items-center gap-2 min-w-0">
           <span className="relative flex h-12 w-12 shrink-0 items-center justify-center">
             <Image
               src="/logo.png"
@@ -278,18 +279,7 @@ export function Navbar() {
           >
             {t(lang, "allTools")}
           </Link>
-          <Link
-            href="/login"
-            className="hidden lg:inline-block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {t(lang, "login")}
-          </Link>
-          <Link
-            href="/signup"
-            className="hidden lg:inline-block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white bg-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {t(lang, "signup")}
-          </Link>
+          <div className="hidden lg:block"><AccountMenu /></div>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -399,20 +389,7 @@ export function Navbar() {
                 >
                   {t(lang, "allTools")}
                 </Link>
-                <Link
-                  href="/login"
-                  onClick={closeMobileMenu}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  {t(lang, "login")}
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={closeMobileMenu}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  {t(lang, "signup")}
-                </Link>
+                <div className="px-3 py-3"><AccountMenu compact /></div>
               </div>
             </nav>
           </div>

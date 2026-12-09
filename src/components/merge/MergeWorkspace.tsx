@@ -30,8 +30,8 @@ import {
   FREE_MAX_FILE_SIZE_BYTES,
   getUsage,
   hasReachedDailyLimit,
-  trackUsage,
 } from "@/lib/usage";
+import { usePro } from "@/lib/billing/ProProvider";
 import { cn, downloadPDF, formatFileSize, getFriendlyPdfError, loadPdfFile } from "@/lib/utils";
 import type { PdfPageItem, UploadedPdfFile } from "@/types/pdf";
 
@@ -115,6 +115,7 @@ function getContiguousGroups(items: PdfPageItem[]) {
 }
 
 export function MergeWorkspace() {
+  const { isPro } = usePro();
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const [files, setFiles] = useState<UploadedPdfFile[]>([]);
@@ -146,6 +147,11 @@ export function MergeWorkspace() {
   const activePage = activePageId ? pageItems.find((item) => item.id === activePageId) ?? null : null;
 
   const ingestFiles = async (incomingFiles: File[]) => {
+    const tooLarge = !isPro && incomingFiles.find((file) => file.size > FREE_MAX_FILE_SIZE_BYTES);
+    if (tooLarge) {
+      setError(`${tooLarge.name} exceeds the 10 MB free limit. Upgrade to Pro for files up to 100 MB.`);
+      return;
+    }
     try {
       const loaded = await Promise.all(
         incomingFiles.map(async (file) => {
@@ -184,6 +190,10 @@ export function MergeWorkspace() {
   };
 
   const handleMerge = async () => {
+    if (!isPro && hasReachedDailyLimit()) {
+      setShowUsageModal(true);
+      return;
+    }
     setProcessing(true);
     setError(null);
     setMergeStats(null);
@@ -205,8 +215,6 @@ export function MergeWorkspace() {
         reductionPercent,
       });
       downloadPDF(merged, "merged.pdf");
-      trackUsage("merge");
-      if (hasReachedDailyLimit()) setShowUsageModal(true);
     } catch (err) {
       setError(getFriendlyPdfError(err));
     } finally {
@@ -269,7 +277,7 @@ export function MergeWorkspace() {
       ) : null}
 
       {files.length > 0 &&
-      files.some((f) => f.size > FREE_MAX_FILE_SIZE_BYTES) ? (
+      !isPro && files.some((f) => f.size > FREE_MAX_FILE_SIZE_BYTES) ? (
         <FileSizeLimitBanner
           fileSizeMB={
             Math.max(...files.map((f) => f.size)) / (1024 * 1024)

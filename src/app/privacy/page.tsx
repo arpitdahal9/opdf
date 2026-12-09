@@ -47,12 +47,12 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">2. Accounts and payments</h2>
           <p className="text-sm text-gray-700 dark:text-gray-300">
             If you choose to purchase a paid plan, payments are processed securely by our payment provider
-            (LemonSqueezy). We do not store your full card details on our own servers.
+            (RevenueCat / Stripe). We do not store your full card details on our own servers.
           </p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-300">
             <li>
               Basic billing information (such as your name, email address, and transaction details) may be stored by
-              LemonSqueezy in order to provide receipts, handle refunds, and meet legal obligations.
+              our payment provider (RevenueCat / Stripe) in order to provide receipts, handle refunds, and meet legal obligations.
             </li>
             <li>
               We may keep a record of your plan and usage limits so we can provide the service you have paid for.
@@ -85,4 +85,3 @@ export default function PrivacyPage() {
     </>
   );
 }
-
