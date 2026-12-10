@@ -1,7 +1,7 @@
 "use client";
 
 import type { CustomerInfo, Offering, Package } from "@revenuecat/purchases-js";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuthAdapter } from "@/lib/auth/AuthProvider";
 import { hasEntitlement, revenueCatBillingProvider, type BillingProvider } from "@/lib/billing/provider";
 
@@ -34,6 +34,10 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
   const [managementUrl, setManagementUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const userId = auth.signedIn ? auth.userId : null;
+  // Ignore RevenueCat responses that arrive after the signed-in user changed,
+  // so one account's Pro state can never be applied to another.
+  const currentUserRef = useRef<string | null>(userId);
+  currentUserRef.current = userId;
 
   const applyCustomerInfo = useCallback((customerInfo: CustomerInfo) => {
     setIsPro(hasEntitlement(customerInfo, ENTITLEMENT_ID));
@@ -51,10 +55,12 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
         billing.getCustomerInfo(userId),
         billing.getOffering(userId, OFFERING_ID),
       ]);
+      if (currentUserRef.current !== userId) return false;
       applyCustomerInfo(customerInfo);
       setOffering(nextOffering);
       return hasEntitlement(customerInfo, ENTITLEMENT_ID);
     } catch {
+      if (currentUserRef.current !== userId) return false;
       setError("We couldn't refresh your Pro status. Please try again.");
       setIsPro(false);
       setManagementUrl(null);
@@ -77,8 +83,10 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
     setError(null);
     await billing.configure(userId);
     const purchasedInfo = await billing.purchase(userId, selectedPackage);
+    if (currentUserRef.current !== userId) return false;
     applyCustomerInfo(purchasedInfo);
     const latestInfo = await billing.getCustomerInfo(userId);
+    if (currentUserRef.current !== userId) return false;
     applyCustomerInfo(latestInfo);
     return hasEntitlement(latestInfo, ENTITLEMENT_ID);
   }, [applyCustomerInfo, billing, offering, userId]);
