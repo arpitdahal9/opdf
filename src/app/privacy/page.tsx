@@ -28,19 +28,18 @@ export default function PrivacyPage() {
 
         <section className="card-surface space-y-4 p-6 sm:p-8">
           <p className="text-sm text-gray-700 dark:text-gray-300">
-            PleaseFixMyPDF is designed to keep your documents as private as possible. Most of the tools on this site
-            run entirely in your browser, so your PDFs never leave your device or get uploaded to our servers.
+            PleaseFixMyPDF processes documents for its core tools in your browser. Page analytics and account or payment services may still send limited data to their providers, as described below.
           </p>
 
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">1. Files and documents</h2>
           <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-300">
-            <li>PDFs and other documents you open in the tools are processed locally in your browser.</li>
+            <li>PDFs and other documents you open in the core tools are processed locally in your browser.</li>
             <li>
               We do not upload your PDFs to our own servers for the core editing and conversion tools (merge, split,
               rotate, reorder, compress, image to PDF, PDF to image, PDF to text, sign PDF, etc.).
             </li>
             <li>
-              Once you close the page or tab, the in‑browser data used for processing is discarded by your browser.
+              Temporary document data stays in the open page while the tool is running. The site does not intentionally save input documents to its servers, local storage, or IndexedDB. Closing the page releases the page&apos;s references; downloaded output files remain in your device&apos;s Downloads location until you remove them.
             </li>
           </ul>
 
@@ -59,10 +58,10 @@ export default function PrivacyPage() {
             </li>
           </ul>
 
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">3. Cookies and analytics</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">3. Analytics and performance monitoring</h2>
           <p className="text-sm text-gray-700 dark:text-gray-300">
-            We aim to keep tracking to a minimum. If we use analytics, it is only to understand aggregate usage (for
-            example, which tools are most popular) so we can improve the product.
+            Cloudflare Browser Insights (Real User Monitoring) is active on this site. Its browser beacon sends the page URL, referrer, browser information, memory measurements, and page-load and interaction timing metrics to Cloudflare. The beacon requests observed during this review did not contain PDF or image file bytes. These measurements are used for performance reporting, not to process documents. See the{" "}
+            <a className="underline" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">Cloudflare privacy policy</a> for its data handling and retention terms.
           </p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-300">
             <li>
@@ -70,8 +69,7 @@ export default function PrivacyPage() {
               websites.
             </li>
             <li>
-              Any analytics tools we use are configured, where possible, to avoid collecting personally identifiable
-              information.
+              This site does not publish a separate retention period for Cloudflare&apos;s performance measurements. Review Cloudflare&apos;s current terms for the applicable retention period.
             </li>
           </ul>
 
@@ -85,4 +83,3 @@ export default function PrivacyPage() {
     </>
   );
 }
-

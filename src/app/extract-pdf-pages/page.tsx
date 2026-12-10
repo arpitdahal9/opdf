@@ -50,7 +50,7 @@ export default function ExtractPdfPagesPage() {
   return (
     <>
       <BreadcrumbSchema items={breadcrumbs} />
-      <SplitRangeWorkspace />
+      <SplitRangeWorkspace operation="extract" />
       <div className="page-wrap mx-auto max-w-4xl space-y-10 px-4 pb-12">
         <FAQSection items={splitFaq} />
         <RelatedTools tools={relatedTools} />
@@ -58,4 +58,3 @@ export default function ExtractPdfPagesPage() {
     </>
   );
 }
-

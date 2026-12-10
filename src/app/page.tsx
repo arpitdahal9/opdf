@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Lock,
   Minimize2,
+  Move,
   PenLine,
   QrCode,
   RotateCw,
@@ -14,6 +15,7 @@ import {
   Shield,
   Shrink,
   Scissors,
+  Trash2,
   Workflow,
   Zap,
 } from "lucide-react";
@@ -33,6 +35,27 @@ const tools = [
     description: "Extract selected pages or split by ranges quickly.",
     icon: Scissors,
     accent: "red" as const,
+  },
+  {
+    href: "/delete-pdf-pages",
+    title: "Delete PDF pages",
+    description: "Remove pages you no longer need from a PDF.",
+    icon: Trash2,
+    accent: "red" as const,
+  },
+  {
+    href: "/extract-pdf-pages",
+    title: "Extract PDF pages",
+    description: "Save selected pages as a separate PDF.",
+    icon: Scissors,
+    accent: "blue" as const,
+  },
+  {
+    href: "/organize-pdf",
+    title: "Organize PDF",
+    description: "Reorder and remove pages before you save.",
+    icon: Move,
+    accent: "blue" as const,
   },
   {
     href: "/rotate",
@@ -121,7 +144,7 @@ const tools = [
   {
     href: "/redact-pdf",
     title: "Redact PDF",
-    description: "Permanently black out sensitive text and areas in your PDF.",
+    description: "Permanently cover sensitive content; output pages are flattened to remove hidden text.",
     icon: Shield,
     accent: "blue" as const,
   },
@@ -166,7 +189,7 @@ const sectionedTools = [
   {
     title: "PDF Tools",
     description: "Core editing and document workflow tools.",
-    hrefs: ["/merge", "/split", "/rotate", "/compress", "/reorder", "/sign-pdf", "/redact-pdf"],
+    hrefs: ["/merge", "/split", "/delete-pdf-pages", "/extract-pdf-pages", "/organize-pdf", "/rotate", "/compress", "/reorder", "/sign-pdf", "/redact-pdf"],
   },
   {
     title: "Convert",

@@ -65,7 +65,7 @@ export async function compressPdf(options: CompressPdfOptions): Promise<Compress
   const originalSize = inputBytes.byteLength;
 
   // Load source PDF with pdf.js for rendering
-  const loadingTask = pdfjsLib.getDocument({ data: inputBytes });
+  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(inputBytes) });
   const pdf = await loadingTask.promise;
 
   const totalPages = pdf.numPages;

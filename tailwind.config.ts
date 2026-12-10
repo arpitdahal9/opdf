@@ -15,15 +15,15 @@ const config: Config = {
       },
       colors: {
         primary: {
-          DEFAULT: "#2563eb",
-          hover: "#1d4ed8",
-          soft: "rgba(37, 99, 235, 0.12)",
+          DEFAULT: "#1d4ed8",
+          hover: "#1e40af",
+          soft: "rgba(29, 78, 216, 0.12)",
         },
         surface: "#ffffff",
         background: "#f7f7f7",
         border: "#e0e0e0",
-        success: "#4BE6B1",
-        danger: "#FF6B6B",
+        success: "#065f46",
+        danger: "#b42318",
         ink: {
           DEFAULT: "#0f172a",
           muted: "#6b7280",
@@ -38,8 +38,8 @@ const config: Config = {
           pink: "#FF6B8A",
           cyan: "#67E8F9",
         },
-        toolBlue: "#169DCF",
-        toolRed: "#DF232A",
+        toolBlue: "#006b8f",
+        toolRed: "#b42318",
       },
       boxShadow: {
         card: "0 18px 40px rgba(15, 23, 42, 0.16)",
