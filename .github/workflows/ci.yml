@@ -43,3 +43,6 @@ jobs:
 
       - name: Smoke-test all PDF tool routes
         run: npm run test:smoke
+
+      - name: Redaction alignment at phone widths
+        run: npm run test:redact

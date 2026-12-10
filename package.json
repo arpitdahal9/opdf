@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test:smoke": "node scripts/smoke.mjs",
     "test:a11y": "node scripts/accessibility-audit.mjs",
-    "test:mobile": "node scripts/mobile-ux-audit.mjs"
+    "test:mobile": "node scripts/mobile-ux-audit.mjs",
+    "test:redact": "node scripts/redact-alignment.mjs"
   },
   "dependencies": {
     "@clerk/react": "^6.20.1",

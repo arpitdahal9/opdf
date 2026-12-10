@@ -142,9 +142,12 @@ export function RedactPdfWorkspace() {
         };
         const base = page.getViewport({ scale: 1 });
         const containerWidth = stageWidth || stageRef.current.clientWidth;
-        const targetWidth = Math.max(320, Math.min(base.width, containerWidth));
+        // Never render wider than the stage: the overlay and pointer mapping
+        // assume the canvas is displayed at exactly renderSize CSS pixels.
+        const targetWidth = Math.max(1, Math.min(base.width, containerWidth));
         const scale = targetWidth / base.width;
-        const viewport = page.getViewport({ scale });
+        const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3);
+        const viewport = page.getViewport({ scale: scale * pixelRatio });
         const canvas = canvasRef.current;
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Canvas rendering is not available in this browser.");
@@ -154,7 +157,7 @@ export function RedactPdfWorkspace() {
         await page.render({ canvas, canvasContext: context, viewport }).promise;
         page.cleanup();
         if (cancelled) return;
-        setRenderSize({ width: viewport.width, height: viewport.height });
+        setRenderSize({ width: base.width * scale, height: base.height * scale });
       } catch (err) {
         if (!cancelled) setError(getFriendlyPdfError(err));
       } finally {
@@ -186,9 +189,12 @@ export function RedactPdfWorkspace() {
   function getPointInCanvas(clientX: number, clientY: number) {
     const stage = stageRef.current;
     if (!stage || renderSize.width <= 0 || renderSize.height <= 0) return null;
-    const rect = stage.getBoundingClientRect();
-    const x = clamp(clientX - rect.left, 0, renderSize.width);
-    const y = clamp(clientY - rect.top, 0, renderSize.height);
+    // Map from the canvas's on-screen box to render coordinates so a CSS
+    // size mismatch can never shift a redaction away from what the user drew.
+    const rect = (canvasRef.current ?? stage).getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const x = clamp(((clientX - rect.left) / rect.width) * renderSize.width, 0, renderSize.width);
+    const y = clamp(((clientY - rect.top) / rect.height) * renderSize.height, 0, renderSize.height);
     return { x, y };
   }
 
@@ -350,8 +356,8 @@ export function RedactPdfWorkspace() {
           >
             <canvas
               ref={canvasRef}
-              className="block max-w-full rounded-lg border border-border bg-white shadow-sm"
-              style={{ width: renderSize.width || "100%", height: "auto" }}
+              className="block rounded-lg bg-white shadow-sm outline outline-1 outline-border"
+              style={{ width: renderSize.width || "100%", height: renderSize.height || "auto" }}
             />
 
             {size && renderSize.width > 0 && renderSize.height > 0 ? (
