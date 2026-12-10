@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDir = path.join(repoRoot, "out");
 const routes = [
+  "/",
   "/pricing/",
   "/login/",
   "/signup/",
