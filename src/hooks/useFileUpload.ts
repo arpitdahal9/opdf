@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { usePro } from "@/lib/billing/ProProvider";
 
 type UseFileUploadOptions = {
   multiple: boolean;
@@ -43,10 +44,12 @@ export function useFileUpload({
   accept = "application/pdf",
   onFilesSelected,
 }: UseFileUploadOptions) {
+  const { isPro } = usePro();
+  const effectiveMaxSizeMB = isPro ? maxSizeMB : Math.min(maxSizeMB, 10);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const maxSizeBytes = useMemo(() => maxSizeMB * 1024 * 1024, [maxSizeMB]);
+  const maxSizeBytes = useMemo(() => effectiveMaxSizeMB * 1024 * 1024, [effectiveMaxSizeMB]);
 
   const validateFiles = async (incomingFiles: File[]) => {
     if (!incomingFiles.length) {
@@ -56,7 +59,7 @@ export function useFileUpload({
     const normalizedFiles = multiple ? incomingFiles : incomingFiles.slice(0, 1);
     const oversized = normalizedFiles.find((file) => file.size > maxSizeBytes);
     if (oversized) {
-      throw new Error(`${oversized.name} exceeds the ${maxSizeMB} MB size limit.`);
+      throw new Error(`${oversized.name} exceeds the ${effectiveMaxSizeMB} MB size limit.`);
     }
 
     const unsupported = normalizedFiles.find((file) => !isAcceptedFile(file, accept));
@@ -98,5 +101,6 @@ export function useFileUpload({
     setError,
     setSelectedFiles,
     handleFiles,
+    effectiveMaxSizeMB,
   };
 }

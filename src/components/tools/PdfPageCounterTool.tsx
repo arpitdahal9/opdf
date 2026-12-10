@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FileDropzone } from "@/components/shared/FileDropzone";
 import { getPageCount } from "@/lib/pdf/pdfInfo";
 import { fileToUint8Array, formatFileSize, getFriendlyPdfError } from "@/lib/utils";
+import { trackUsage } from "@/lib/usage";
 
 export function PdfPageCounterTool() {
   const [result, setResult] = useState<{ pages: number; fileName: string; fileSize: number } | null>(null);
@@ -19,6 +20,7 @@ export function PdfPageCounterTool() {
       const bytes = await fileToUint8Array(file);
       const pages = await getPageCount(bytes);
       setResult({ pages, fileName: file.name, fileSize: file.size });
+      trackUsage("pdf-page-counter");
     } catch (err) {
       setError(getFriendlyPdfError(err));
     }

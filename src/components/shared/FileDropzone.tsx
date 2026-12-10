@@ -27,7 +27,7 @@ export function FileDropzone({
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const { handleFiles, error } = useFileUpload({
+  const { handleFiles, error, effectiveMaxSizeMB } = useFileUpload({
     multiple,
     maxSizeMB,
     accept,
@@ -89,7 +89,7 @@ export function FileDropzone({
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             {fileSelectionText ?? (multiple ? "Choose one or more PDF files" : "Choose a single PDF file")}. Max{" "}
-            {maxSizeMB} MB{multiple ? " each" : ""}.
+            {effectiveMaxSizeMB} MB{multiple ? " each" : ""}.
           </p>
           {helperText ? (
             <p className="text-sm text-gray-500 dark:text-gray-400">{helperText}</p>

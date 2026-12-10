@@ -31,8 +31,8 @@ import {
   FREE_MAX_FILE_SIZE_BYTES,
   getUsage,
   hasReachedDailyLimit,
-  trackUsage,
 } from "@/lib/usage";
+import { usePro } from "@/lib/billing/ProProvider";
 import { cn, downloadPDF, formatFileSize, getFriendlyPdfError, loadPdfFile } from "@/lib/utils";
 import type { PdfPageItem, UploadedPdfFile } from "@/types/pdf";
 
@@ -142,6 +142,7 @@ function getContiguousGroups(items: PdfPageItem[]) {
 }
 
 export function MergeWorkspace() {
+  const { isPro } = usePro();
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -176,6 +177,11 @@ export function MergeWorkspace() {
   const activePage = activePageId ? pageItems.find((item) => item.id === activePageId) ?? null : null;
 
   const ingestFiles = async (incomingFiles: File[]) => {
+    const tooLarge = !isPro && incomingFiles.find((file) => file.size > FREE_MAX_FILE_SIZE_BYTES);
+    if (tooLarge) {
+      setError(`${tooLarge.name} exceeds the 10 MB free limit. Upgrade to Pro for files up to 100 MB.`);
+      return;
+    }
     try {
       const loaded = await Promise.all(
         incomingFiles.map(async (file) => {
@@ -223,6 +229,10 @@ export function MergeWorkspace() {
   };
 
   const handleMerge = async () => {
+    if (!isPro && hasReachedDailyLimit()) {
+      setShowUsageModal(true);
+      return;
+    }
     setProcessing(true);
     setError(null);
     setMergeStats(null);
@@ -244,8 +254,6 @@ export function MergeWorkspace() {
         reductionPercent,
       });
       downloadPDF(merged, "merged.pdf");
-      trackUsage("merge");
-      if (hasReachedDailyLimit()) setShowUsageModal(true);
     } catch (err) {
       setError(getFriendlyPdfError(err));
     } finally {
@@ -308,7 +316,7 @@ export function MergeWorkspace() {
       ) : null}
 
       {files.length > 0 &&
-      files.some((f) => f.size > FREE_MAX_FILE_SIZE_BYTES) ? (
+      !isPro && files.some((f) => f.size > FREE_MAX_FILE_SIZE_BYTES) ? (
         <FileSizeLimitBanner
           fileSizeMB={
             Math.max(...files.map((f) => f.size)) / (1024 * 1024)
@@ -445,19 +453,22 @@ export function MergeWorkspace() {
                             </div>
                           </div>
                           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
-                            {group.items.map((item) => (
-                              <SortableMergePage
-                                key={item.id}
-                                item={item}
-                                position={pageItems.findIndex((page) => page.id === item.id) + 1}
-                                canMoveUp={pageItems.findIndex((page) => page.id === item.id) > 0}
-                                canMoveDown={pageItems.findIndex((page) => page.id === item.id) < pageItems.length - 1}
-                                onMove={handleMovePage}
-                                onRotate={(pageId, delta) => {
-                                  setPageItems((current) => updatePageItemRotation(current, pageId, delta));
-                                }}
-                              />
-                            ))}
+                            {group.items.map((item) => {
+                              const index = pageItems.findIndex((page) => page.id === item.id);
+                              return (
+                                <SortableMergePage
+                                  key={item.id}
+                                  item={item}
+                                  position={index + 1}
+                                  canMoveUp={index > 0}
+                                  canMoveDown={index < pageItems.length - 1}
+                                  onMove={handleMovePage}
+                                  onRotate={(pageId, delta) => {
+                                    setPageItems((current) => updatePageItemRotation(current, pageId, delta));
+                                  }}
+                                />
+                              );
+                            })}
                           </div>
                         </>
                       ) : (

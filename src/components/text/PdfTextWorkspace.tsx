@@ -7,6 +7,7 @@ import { ProcessingSpinner } from "@/components/shared/ProcessingSpinner";
 import { extractTextFromPdf } from "@/lib/pdf/pdfToText";
 import { downloadPDF, fileToUint8Array, getFriendlyPdfError } from "@/lib/utils";
 import { PDFDocument } from "pdf-lib";
+import { trackUsage } from "@/lib/usage";
 
 type Mode = "pdf-to-text" | "text-to-pdf";
 
@@ -51,6 +52,7 @@ export function PdfTextWorkspace() {
     a.download = `${base}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+    trackUsage("pdf-to-text");
   };
 
   const handleDownloadPdfFromText = async () => {
