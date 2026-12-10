@@ -13,6 +13,7 @@ export function FileDropzone({
   helperText,
   accept = "application/pdf",
   label,
+  fileSelectionText,
   showProBatchHint = false,
 }: {
   multiple: boolean;
@@ -21,13 +22,15 @@ export function FileDropzone({
   helperText?: string;
   accept?: string;
   label?: string;
+  fileSelectionText?: string;
   showProBatchHint?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const { handleFiles, error } = useFileUpload({
+  const { handleFiles, error, effectiveMaxSizeMB } = useFileUpload({
     multiple,
     maxSizeMB,
+    accept,
     onFilesSelected,
   });
 
@@ -85,14 +88,14 @@ export function FileDropzone({
             {label ?? "Drop file here or click to browse"}
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            {multiple ? "Choose one or more PDF files" : "Choose a single PDF file"}. Max{" "}
-            {maxSizeMB} MB each.
+            {fileSelectionText ?? (multiple ? "Choose one or more PDF files" : "Choose a single PDF file")}. Max{" "}
+            {effectiveMaxSizeMB} MB{multiple ? " each" : ""}.
           </p>
           {helperText ? (
             <p className="text-sm text-gray-500 dark:text-gray-400">{helperText}</p>
           ) : null}
           {showProBatchHint ? (
-            <p className="mt-2 inline-flex items-center rounded-md border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold text-primary">
+            <p className="mt-2 inline-flex items-center rounded-md border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
               Pro: Process multiple files at once
             </p>
           ) : null}
@@ -107,7 +110,7 @@ export function FileDropzone({
         />
       </div>
 
-      <p className="flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+      <p className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
         <span role="img" aria-hidden>
           🔒
         </span>
@@ -115,7 +118,7 @@ export function FileDropzone({
       </p>
 
       {error ? (
-        <div className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div role="alert" aria-live="assertive" className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : null}

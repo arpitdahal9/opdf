@@ -3,6 +3,7 @@
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -10,9 +11,9 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Move, X } from "lucide-react";
+import { Move, MoveDown, MoveUp, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { FileDropzone } from "@/components/shared/FileDropzone";
@@ -28,13 +29,19 @@ function SortablePage({
   position,
   pdfBytes,
   canDelete,
+  canMoveUp,
+  canMoveDown,
   onDelete,
+  onMove,
 }: {
   pageIndex: number;
   position: number;
   pdfBytes: Uint8Array;
   canDelete: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onDelete?: () => void;
+  onMove: (direction: -1 | 1) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: pageIndex,
@@ -74,6 +81,26 @@ function SortablePage({
         >
           <Move className="h-4 w-4" />
         </button>
+        <button
+          type="button"
+          className="secondary-button min-h-10 w-10 px-2"
+          aria-label={`Move page ${position} up`}
+          title="Move page up"
+          disabled={!canMoveUp}
+          onClick={() => onMove(-1)}
+        >
+          <MoveUp className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          className="secondary-button min-h-10 w-10 px-2"
+          aria-label={`Move page ${position} down`}
+          title="Move page down"
+          disabled={!canMoveDown}
+          onClick={() => onMove(1)}
+        >
+          <MoveDown className="h-4 w-4" />
+        </button>
       </PageThumbnail>
     </div>
   );
@@ -90,7 +117,10 @@ export function ReorderWorkspace({
   const helperText =
     description ??
     "Drag pages into a new sequence, reset if needed, and download a reordered PDF when you are happy.";
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   const [document, setDocument] = useState<PdfDocumentState | null>(null);
   const [order, setOrder] = useState<number[]>([]);
   const [activePage, setActivePage] = useState<number | null>(null);
@@ -170,6 +200,15 @@ export function ReorderWorkspace({
     setOrder((current) => current.filter((_, i) => i !== indexToRemove));
   };
 
+  const handleMovePage = (pageIndex: number, direction: -1 | 1) => {
+    setOrder((current) => {
+      const oldIndex = current.indexOf(pageIndex);
+      const newIndex = oldIndex + direction;
+      if (oldIndex < 0 || newIndex < 0 || newIndex >= current.length) return current;
+      return arrayMove(current, oldIndex, newIndex);
+    });
+  };
+
   return (
     <div className="page-wrap animate-fadeIn space-y-8">
       <section className="space-y-3">
@@ -184,7 +223,7 @@ export function ReorderWorkspace({
           <div>
             <p className="font-semibold">{document.name}</p>
             <p className="text-sm text-ink-muted dark:text-slate-300">
-              Drag thumbnails to set the new page order.
+                Drag pages, use the move controls, or use the keyboard to set the new page order.
             </p>
           </div>
           <button
@@ -254,7 +293,10 @@ export function ReorderWorkspace({
                     position={index + 1}
                     pdfBytes={document.bytes}
                     canDelete={order.length > 1}
+                    canMoveUp={index > 0}
+                    canMoveDown={index < order.length - 1}
                     onDelete={() => handleDeletePage(index)}
+                    onMove={(direction) => handleMovePage(pageIndex, direction)}
                   />
                 ))}
               </div>

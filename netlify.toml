@@ -1,0 +1,4 @@
+# Use the package manager declared by this repository and publish the static export.
+[build]
+command = "npm run build"
+publish = "out"

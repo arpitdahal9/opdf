@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { BreadcrumbSchema } from "@/components/shared/BreadcrumbSchema";
+import { AuthModeLink, ClerkAuthPanel } from "@/components/auth/ClerkAuthPanel";
 
 export const metadata: Metadata = {
   title: "Log in | PleaseFixMyPDF",
@@ -25,43 +25,12 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-gray-600">
             Sign in to your account to access your tools and settings.
           </p>
-          <form className="mt-6 space-y-4" action="#" method="post">
-            <div>
-              <label htmlFor="login-email" className="block text-sm font-medium text-gray-700">
-                Email
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                className="field-input mt-1"
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label htmlFor="login-password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <input
-                id="login-password"
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                className="field-input mt-1"
-              />
-            </div>
-            <button type="submit" className="primary-button w-full">
-              Log in
-            </button>
-          </form>
+          <ClerkAuthPanel mode="sign-in" />
           <p className="mt-6 text-center text-sm text-gray-600">
             Don&apos;t have an account?{" "}
-            <Link href="/signup" className="font-medium text-primary hover:underline">
+            <AuthModeLink href="/signup/" className="font-medium text-primary hover:underline">
               Sign up
-            </Link>
+            </AuthModeLink>
           </p>
         </div>
       </div>

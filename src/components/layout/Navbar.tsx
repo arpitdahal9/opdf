@@ -11,6 +11,7 @@ import {
   Shrink,
   Menu,
   Minimize2,
+  Moon,
   PenLine,
   Shield,
   type LucideIcon,
@@ -18,14 +19,16 @@ import {
   Scissors,
   Workflow,
   X,
+  Sun,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 
 const redLinkHrefs = new Set(["/split", "/reorder", "/pdf-to-word", "/compress", "/redact-pdf"]);
 const blueLinkHrefs = new Set([
@@ -43,6 +46,9 @@ const blueLinkHrefs = new Set([
 const pdfTools: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/merge", label: "Merge PDF", icon: Workflow },
   { href: "/split", label: "Split PDF", icon: Scissors },
+  { href: "/delete-pdf-pages", label: "Delete PDF pages", icon: FileText },
+  { href: "/extract-pdf-pages", label: "Extract PDF pages", icon: Scissors },
+  { href: "/organize-pdf", label: "Organize PDF", icon: ArrowUpDown },
   { href: "/rotate", label: "Rotate PDF", icon: RotateCw },
   { href: "/reorder", label: "Reorder PDF", icon: ArrowUpDown },
   { href: "/compress", label: "Compress PDF", icon: Minimize2 },
@@ -85,12 +91,15 @@ function DropdownItem({
   const active = pathname === href;
   const isRed = redLinkHrefs.has(href);
   const isBlue = blueLinkHrefs.has(href);
-  const accent = isRed ? "#DF232A" : isBlue ? "#169DCF" : "var(--primary)";
+  const accent = isRed
+    ? "var(--tool-red-contrast)"
+    : isBlue
+      ? "var(--tool-blue-contrast)"
+      : "var(--primary-text)";
 
   return (
     <Link
       href={href}
-      role="menuitem"
       onClick={onClick}
       className={`
         group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium
@@ -105,7 +114,7 @@ function DropdownItem({
       <span
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors duration-200 group-hover:scale-105"
         style={{
-          backgroundColor: active ? `${accent}18` : undefined,
+          backgroundColor: active ? `color-mix(in srgb, ${accent} 10%, transparent)` : undefined,
           color: active ? accent : undefined,
         }}
       >
@@ -119,30 +128,55 @@ function DropdownItem({
 }
 
 function Dropdown({
+  id,
   label,
   items,
   pathname,
   open,
   onEnter,
   onLeave,
+  onToggle,
   sectionLabel,
 }: {
+  id: string;
   label: string;
   items: { href: string; label: string; icon: LucideIcon }[];
   pathname: string;
   open: boolean;
   onEnter: () => void;
   onLeave: () => void;
+  onToggle: () => void;
   sectionLabel: string;
 }) {
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      onLeave();
+      triggerRef.current?.focus();
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      onEnter();
+      requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("a[href]")?.focus());
+    }
+  };
+
   return (
     <div
       className="relative"
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
+      onKeyDown={handleKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onLeave();
+      }}
     >
       <button
+        ref={triggerRef}
         type="button"
+        onClick={onToggle}
         className={`
           flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium
           transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
@@ -150,6 +184,7 @@ function Dropdown({
         `}
         aria-expanded={open}
         aria-haspopup="true"
+        aria-controls={id}
       >
         {label}
         <svg
@@ -158,14 +193,16 @@ function Dropdown({
           viewBox="0 0 24 24"
           stroke="currentColor"
           strokeWidth={2}
+          aria-hidden="true"
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
       {open && (
         <div
+          id={id}
+          ref={panelRef}
           className="absolute right-0 top-full z-50 mt-1.5 min-w-[220px] rounded-xl border border-border bg-white py-2 shadow-xl shadow-gray-200/50 dark:border-gray-700 dark:bg-gray-900 dark:shadow-black/20"
-          role="menu"
         >
           <div className="px-2.5 pb-1.5 pt-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -180,6 +217,7 @@ function Dropdown({
                 label={item.label}
                 icon={item.icon}
                 pathname={pathname}
+                onClick={onLeave}
               />
             ))}
           </div>
@@ -189,29 +227,104 @@ function Dropdown({
   );
 }
 
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
+
+function ThemeToggle() {
+  const isDark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
+
+  const toggleTheme = () => {
+    const nextIsDark = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", nextIsDark);
+    document.documentElement.classList.toggle("light", !nextIsDark);
+    window.localStorage.setItem("theme", nextIsDark ? "dark" : "light");
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={isDark}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+    >
+      {isDark ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
+    </button>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const lang = useLanguage();
   const [openDropdown, setOpenDropdown] = useState<"tools" | "converter" | "utilities" | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileDialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      mobileDialogRef.current?.querySelector<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      )?.focus();
+    });
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [mobileMenuOpen]);
 
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    requestAnimationFrame(() => mobileMenuButtonRef.current?.focus());
+  };
+
+  const handleMobileDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMobileMenu();
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    const focusable = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden");
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-white dark:bg-gray-900">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2 min-w-0">
+        <Link href="/" aria-label="PleaseFixMyPDF.com home" className="flex shrink-0 items-center gap-2 min-w-0">
           <span className="relative flex h-12 w-12 shrink-0 items-center justify-center">
             <Image
               src="/logo.png"
@@ -232,34 +345,41 @@ export function Navbar() {
         <span className="min-w-0 flex-1 lg:hidden" aria-hidden />
         <nav className="hidden lg:flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 overflow-visible">
           <Dropdown
+            id="nav-tools-menu"
             label={t(lang, "pdfTools")}
             items={pdfTools}
             pathname={pathname}
             open={openDropdown === "tools"}
             onEnter={() => setOpenDropdown("tools")}
             onLeave={() => setOpenDropdown(null)}
+            onToggle={() => setOpenDropdown(openDropdown === "tools" ? null : "tools")}
             sectionLabel={t(lang, "editAndOrganize")}
           />
           <Dropdown
+            id="nav-converter-menu"
             label={t(lang, "pdfConverter")}
             items={pdfConverter}
             pathname={pathname}
             open={openDropdown === "converter"}
             onEnter={() => setOpenDropdown("converter")}
             onLeave={() => setOpenDropdown(null)}
+            onToggle={() => setOpenDropdown(openDropdown === "converter" ? null : "converter")}
             sectionLabel={t(lang, "convertAndCompress")}
           />
           <Dropdown
+            id="nav-utilities-menu"
             label={t(lang, "utilities")}
             items={utilities}
             pathname={pathname}
             open={openDropdown === "utilities"}
             onEnter={() => setOpenDropdown("utilities")}
             onLeave={() => setOpenDropdown(null)}
+            onToggle={() => setOpenDropdown(openDropdown === "utilities" ? null : "utilities")}
             sectionLabel={t(lang, "utilitiesSection")}
           />
         </nav>
         <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
           <Link
             href="/pricing"
             className="hidden lg:inline-block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -278,22 +398,12 @@ export function Navbar() {
           >
             {t(lang, "allTools")}
           </Link>
-          <Link
-            href="/login"
-            className="hidden lg:inline-block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {t(lang, "login")}
-          </Link>
-          <Link
-            href="/signup"
-            className="hidden lg:inline-block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white bg-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {t(lang, "signup")}
-          </Link>
+          <div className="hidden lg:block"><AccountMenu /></div>
           <button
+            ref={mobileMenuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex lg:hidden h-10 w-10 items-center justify-center rounded-md text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="flex lg:hidden h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             aria-label="Open menu"
           >
             <Menu className="h-6 w-6" />
@@ -312,6 +422,8 @@ export function Navbar() {
           aria-hidden
         />
         <div
+          ref={mobileDialogRef}
+          onKeyDown={handleMobileDialogKeyDown}
           className={`absolute right-0 top-0 h-full w-full max-w-sm bg-white shadow-xl dark:bg-gray-900 transition-transform duration-200 ease-out ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"}`}
           role="dialog"
           aria-modal="true"
@@ -325,7 +437,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={closeMobileMenu}
-                className="flex h-10 w-10 items-center justify-center rounded-md text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
@@ -399,20 +511,7 @@ export function Navbar() {
                 >
                   {t(lang, "allTools")}
                 </Link>
-                <Link
-                  href="/login"
-                  onClick={closeMobileMenu}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  {t(lang, "login")}
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={closeMobileMenu}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  {t(lang, "signup")}
-                </Link>
+                <div className="px-3 py-3"><AccountMenu compact /></div>
               </div>
             </nav>
           </div>

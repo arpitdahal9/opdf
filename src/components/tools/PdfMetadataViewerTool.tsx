@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FileDropzone } from "@/components/shared/FileDropzone";
 import { getPdfMetadata, type PdfMetadata } from "@/lib/pdf/pdfInfo";
 import { fileToUint8Array, formatFileSize, getFriendlyPdfError } from "@/lib/utils";
+import { trackUsage } from "@/lib/usage";
 
 function formatDate(d: Date | string | undefined): string {
   if (d == null) return "—";
@@ -25,6 +26,7 @@ export function PdfMetadataViewerTool() {
       const bytes = await fileToUint8Array(file);
       const meta = await getPdfMetadata(bytes);
       setResult({ meta, fileName: file.name, fileSize: file.size });
+      trackUsage("pdf-metadata-viewer");
     } catch (err) {
       setError(getFriendlyPdfError(err));
     }

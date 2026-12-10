@@ -9,12 +9,14 @@ import { PageThumbnail } from "@/components/shared/PageThumbnail";
 import { ProcessingSpinner } from "@/components/shared/ProcessingSpinner";
 import { getPdfPageCount, renderPdfPageToImage } from "@/lib/pdf/pdfToImage";
 import { fileToUint8Array, getFriendlyPdfError } from "@/lib/utils";
+import { trackUsage } from "@/lib/usage";
 
 function downloadDataUrl(dataUrl: string, filename: string) {
   const a = document.createElement("a");
   a.href = dataUrl;
   a.download = filename;
   a.click();
+  trackUsage("pdf-to-jpg");
 }
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -24,6 +26,7 @@ function downloadBlob(blob: Blob, filename: string) {
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+  trackUsage("pdf-to-jpg");
 }
 
 function dataUrlToUint8Array(dataUrl: string): Uint8Array {

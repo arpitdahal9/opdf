@@ -7,6 +7,7 @@ import { ProcessingSpinner } from "@/components/shared/ProcessingSpinner";
 import { extractTextFromPdf } from "@/lib/pdf/pdfToText";
 import { downloadPDF, fileToUint8Array, getFriendlyPdfError } from "@/lib/utils";
 import { PDFDocument } from "pdf-lib";
+import { trackUsage } from "@/lib/usage";
 
 type Mode = "pdf-to-text" | "text-to-pdf";
 
@@ -51,6 +52,7 @@ export function PdfTextWorkspace() {
     a.download = `${base}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+    trackUsage("pdf-to-text");
   };
 
   const handleDownloadPdfFromText = async () => {
@@ -120,7 +122,7 @@ export function PdfTextWorkspace() {
   return (
     <div className="page-wrap animate-fadeIn space-y-8">
       <section className="space-y-3">
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           {mode === "pdf-to-text" ? "PDF to Text (and back)" : "Text to PDF (and back)"}
         </h1>
         <p className="max-w-2xl text-ink-muted dark:text-slate-300">
@@ -176,12 +178,14 @@ export function PdfTextWorkspace() {
           {text && !processing ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Extracted text</h2>
+                <h2 id="pdf-extracted-text-label" className="text-sm font-semibold text-gray-900 dark:text-white">Extracted text</h2>
                 <button type="button" className="secondary-button text-xs" onClick={handleDownloadText}>
                   Download as .txt
                 </button>
               </div>
               <textarea
+                id="pdf-extracted-text"
+                aria-labelledby="pdf-extracted-text-label"
                 className="field-input h-64 resize-y text-sm"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -196,7 +200,11 @@ export function PdfTextWorkspace() {
               {error}
             </div>
           ) : null}
+          <label htmlFor="text-to-pdf-input" className="text-sm font-semibold text-gray-900 dark:text-white">
+            Text to convert to PDF
+          </label>
           <textarea
+            id="text-to-pdf-input"
             className="field-input h-64 resize-y text-sm"
             placeholder="Paste or type your text here..."
             value={text}
@@ -218,4 +226,3 @@ export function PdfTextWorkspace() {
     </div>
   );
 }
-

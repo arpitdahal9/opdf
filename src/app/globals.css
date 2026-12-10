@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --tool-blue-contrast: #006b8f;
+  --tool-red-contrast: #b42318;
+  --primary-text: #1d4ed8;
+}
+
+.dark {
+  --tool-blue-contrast: #67c8ed;
+  --tool-red-contrast: #fca5a5;
+  --primary-text: #93c5fd;
+}
+
 html {
   min-height: 100%;
   background: #f7f7f7;
@@ -20,16 +32,20 @@ body {
   @apply min-h-screen;
 }
 
+footer a {
+  @apply inline-flex min-h-11 min-w-11 items-center;
+}
+
 .page-wrap {
   @apply mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8;
 }
 
 .card-surface {
-  @apply rounded-lg border border-border bg-white shadow-sm;
+  @apply rounded-lg border border-border bg-white shadow-sm dark:bg-darksurface;
 }
 
 .glass-panel {
-  @apply rounded-lg border border-border bg-white shadow-sm;
+  @apply rounded-lg border border-border bg-white shadow-sm dark:bg-darksurface;
 }
 
 .primary-button {
@@ -41,7 +57,7 @@ body {
 }
 
 .field-input {
-  @apply min-h-11 w-full rounded-md border border-border bg-white px-4 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20;
+  @apply min-h-11 w-full rounded-md border border-border bg-white px-4 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 dark:bg-darksurface dark:text-darkink dark:placeholder:text-gray-400;
 }
 
 .section-kicker {
@@ -51,7 +67,7 @@ body {
 /* Design helpers */
 
 .gradient-accent {
-  background: #2563eb;
+  background: #1d4ed8;
 }
 
 .shadow-soft {
@@ -60,4 +76,55 @@ body {
 
 .shadow-md-soft {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Keep surfaces and text readable when the document switches to dark mode. */
+.dark .app-shell .bg-white {
+  background-color: #151b34;
+}
+
+.dark .app-shell .bg-gray-50,
+.dark .app-shell .bg-gray-100 {
+  background-color: #1f2937;
+}
+
+.dark .app-shell .bg-gray-200 {
+  background-color: #374151;
+}
+
+.dark .app-shell .text-gray-900,
+.dark .app-shell .text-ink {
+  color: #f6f1ff;
+}
+
+.dark .app-shell .text-gray-800 {
+  color: #e5e7eb;
+}
+
+.dark .app-shell .text-gray-700 {
+  color: #d1d5db;
+}
+
+.dark .app-shell .text-gray-600,
+.dark .app-shell .text-gray-500,
+.dark .app-shell .text-gray-400,
+.dark .app-shell .text-ink-muted {
+  color: #cbd5e1;
+}
+
+.dark .app-shell .text-primary {
+  color: #93c5fd;
+}
+
+.dark .app-shell .text-toolBlue {
+  color: #67c8ed;
+}
+
+.dark .app-shell .text-toolRed,
+.dark .app-shell .text-danger {
+  color: #fca5a5;
+}
+
+.dark .app-shell .text-success {
+  color: #6ee7b7;
 }

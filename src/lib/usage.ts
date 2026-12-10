@@ -21,20 +21,25 @@ export function getUsage(): UsageData {
     return { dailyCount: 0, date: getToday(), totalAllTime: 0, toolsUsed: [] };
   }
   const today = getToday();
-  const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<UsageData>;
+  let stored: Partial<UsageData> = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<UsageData>;
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+  }
   if (stored.date !== today) {
     return {
       dailyCount: 0,
       date: today,
-      totalAllTime: stored.totalAllTime ?? 0,
-      toolsUsed: stored.toolsUsed ?? [],
+      totalAllTime: Number(stored.totalAllTime) || 0,
+      toolsUsed: Array.isArray(stored.toolsUsed) ? stored.toolsUsed : [],
     };
   }
   return {
-    dailyCount: stored.dailyCount ?? 0,
+    dailyCount: Number(stored.dailyCount) || 0,
     date: today,
-    totalAllTime: stored.totalAllTime ?? 0,
-    toolsUsed: stored.toolsUsed ?? [],
+    totalAllTime: Number(stored.totalAllTime) || 0,
+    toolsUsed: Array.isArray(stored.toolsUsed) ? stored.toolsUsed : [],
   };
 }
 
@@ -50,6 +55,7 @@ export function trackUsage(toolSlug: string): UsageData {
   stored.toolsUsed = [...new Set([...(stored.toolsUsed ?? []), toolSlug])];
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    window.dispatchEvent(new Event("pfmpdf:usage-updated"));
   }
   return stored;
 }
