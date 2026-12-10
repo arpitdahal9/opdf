@@ -38,13 +38,13 @@ export function UsageLimitModal({
             href="/pricing"
             className="block w-full bg-primary text-white text-center py-3 rounded-lg font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
-            Go Pro — $4/month
+            View monthly Pro plan
           </Link>
           <Link
             href="/pricing#lifetime"
             className="block w-full border-2 border-primary text-primary text-center py-3 rounded-lg font-semibold hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
-            Lifetime deal — $49.95 (one-time)
+            View one-time Pro plan
           </Link>
           <p className="text-center text-sm text-gray-500 dark:text-gray-400">
             Your limit resets in {hours} {hours === 1 ? "hour" : "hours"}.
@@ -55,7 +55,7 @@ export function UsageLimitModal({
           onClick={onClose}
           className="mt-4 w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
-          Maybe later
+          Close and view result
         </button>}
       </div>
     </div>

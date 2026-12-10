@@ -82,7 +82,7 @@ const routes = [
   { route: "/tools/pdf-page-counter/", heading: "PDF page counter", file: "smoke.pdf" },
   { route: "/tools/pdf-metadata-viewer/", heading: "PDF metadata viewer", file: "smoke.pdf" },
   { route: "/tools/pdf-file-size-checker/", heading: "PDF file size checker", file: "smoke.pdf" },
-  { route: "/tools/image-to-text/", heading: "Image to Text", file: "ocr-smoke.png", expectTextInTextarea: "SCANNED SAMPLE PAGE 1" },
+  { route: "/tools/image-to-text/", heading: "Image to Text", file: "ocr-smoke.png", expectTextInTextarea: "SCANNED SAMPLE PAGE 1", initialDailyCount: 4 },
   { route: "/tools/qr-code-generator/", heading: "QR code generator", qr: true },
 ];
 
@@ -149,6 +149,16 @@ const axeCounts = {};
 try {
   for (const item of routes) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    if (item.initialDailyCount) {
+      await page.addInitScript((dailyCount) => {
+        localStorage.setItem("pfmpdf_usage", JSON.stringify({
+          dailyCount,
+          date: new Date().toISOString().split("T")[0],
+          totalAllTime: dailyCount,
+          toolsUsed: [],
+        }));
+      }, item.initialDailyCount);
+    }
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const startedAt = Date.now();
@@ -187,6 +197,17 @@ try {
           throw new Error(`Uploaded fixture ${item.file} was not shown as accepted`);
         }
         if (item.expectTextInTextarea && !acceptedInTextarea) throw new Error(`Expected OCR text was not found: ${item.expectTextInTextarea}`);
+        if (item.route === "/tools/image-to-text/") {
+          const usageAfterOcr = await page.evaluate(() => JSON.parse(localStorage.getItem("pfmpdf_usage") ?? "{}"));
+          if (usageAfterOcr.dailyCount !== 5 || !usageAfterOcr.toolsUsed.includes("image-to-text")) {
+            throw new Error("Successful OCR was not counted as the fifth free operation");
+          }
+          await page.getByRole("dialog").getByRole("button", { name: "Close and view result" }).click();
+          await page.getByRole("dialog").waitFor({ state: "hidden" });
+          await page.getByRole("button", { name: "Download as .txt" }).click();
+          const usageAfterDownload = await page.evaluate(() => JSON.parse(localStorage.getItem("pfmpdf_usage") ?? "{}"));
+          if (usageAfterDownload.dailyCount !== 5) throw new Error("Downloading OCR text counted the same operation twice");
+        }
         if (bodyText.includes("does not appear to be a valid PDF") || bodyText.includes("not a supported file type")) {
           throw new Error("A valid smoke fixture was rejected by file validation");
         }

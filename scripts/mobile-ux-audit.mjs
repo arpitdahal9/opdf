@@ -8,6 +8,9 @@ import { chromium } from "playwright";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDir = path.join(repoRoot, "out");
 const routes = [
+  "/pricing/",
+  "/login/",
+  "/signup/",
   "/merge/",
   "/split/",
   "/delete-pdf-pages/",
@@ -160,6 +163,21 @@ try {
               label: element.getAttribute("aria-label") ?? (element.textContent ?? "").trim(),
               rect: rect(element),
             }));
+          const undersizedFooterLinks = Array.from(document.querySelectorAll("footer a"))
+            .filter((element) => {
+              const style = getComputedStyle(element);
+              const box = element.getBoundingClientRect();
+              return style.display !== "none"
+                && style.visibility !== "hidden"
+                && Number(style.opacity) !== 0
+                && box.width > 0
+                && box.height > 0
+                && (box.width < 44 || box.height < 44);
+            })
+            .map((element) => ({
+              label: (element.textContent ?? "").trim(),
+              rect: rect(element),
+            }));
           return {
             viewportWidth: window.innerWidth,
             documentWidth: document.documentElement.scrollWidth,
@@ -168,6 +186,7 @@ try {
             main: rect(main),
             h1: rect(heading),
             undersizedHeaderButtons,
+            undersizedFooterLinks,
             horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
               || document.body.scrollWidth > window.innerWidth + 1,
             visibleOverflow,
@@ -175,7 +194,7 @@ try {
         });
         const result = { route, width, ...metrics };
         results.push(result);
-        if (metrics.horizontalOverflow || !metrics.h1 || !metrics.main || metrics.undersizedHeaderButtons.length) failures.push(result);
+        if (metrics.horizontalOverflow || !metrics.h1 || !metrics.main || metrics.undersizedHeaderButtons.length || metrics.undersizedFooterLinks.length) failures.push(result);
 
         if (screenshotDir) {
           const routeSlug = route.split("/").filter(Boolean).join("-") || "home";

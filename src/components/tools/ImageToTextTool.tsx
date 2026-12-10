@@ -6,6 +6,7 @@ import Tesseract from "tesseract.js";
 import { FileDropzone } from "@/components/shared/FileDropzone";
 import { ProcessingSpinner } from "@/components/shared/ProcessingSpinner";
 import { downloadBytes, getFriendlyPdfError } from "@/lib/utils";
+import { trackUsage } from "@/lib/usage";
 
 export function ImageToTextTool() {
   const [text, setText] = useState<string>("");
@@ -24,6 +25,7 @@ export function ImageToTextTool() {
     try {
       const result = await Tesseract.recognize(file, "eng");
       setText(result.data.text || "");
+      trackUsage("image-to-text");
     } catch (err) {
       setError(getFriendlyPdfError(err));
     } finally {
@@ -34,7 +36,7 @@ export function ImageToTextTool() {
   function downloadText() {
     const safeBase = (fileName || "image").replace(/\.[^/.]+$/, "") || "image";
     const bytes = new TextEncoder().encode(text);
-    downloadBytes(bytes, `${safeBase}.txt`, "text/plain");
+    downloadBytes(bytes, `${safeBase}.txt`, "text/plain", false);
   }
 
   return (

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { BreadcrumbSchema } from "@/components/shared/BreadcrumbSchema";
-import { ClerkAuthPanel } from "@/components/auth/ClerkAuthPanel";
+import { AuthModeLink, ClerkAuthPanel } from "@/components/auth/ClerkAuthPanel";
 
 export const metadata: Metadata = {
   title: "Log in | PleaseFixMyPDF",
@@ -29,9 +28,9 @@ export default function LoginPage() {
           <ClerkAuthPanel mode="sign-in" />
           <p className="mt-6 text-center text-sm text-gray-600">
             Don&apos;t have an account?{" "}
-            <Link href="/signup" className="font-medium text-primary hover:underline">
+            <AuthModeLink href="/signup/" className="font-medium text-primary hover:underline">
               Sign up
-            </Link>
+            </AuthModeLink>
           </p>
         </div>
       </div>

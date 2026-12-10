@@ -4,11 +4,9 @@ import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthAdapter } from "@/lib/auth/AuthProvider";
 import { usePro } from "@/lib/billing/ProProvider";
+import { BILLING_PLANS, type BillingPlan } from "@/lib/billing/plans";
 
-type Plan = "monthly" | "lifetime";
-const packageIds: Record<Plan, string> = { monthly: "$rc_monthly", lifetime: "$rc_lifetime" };
-
-export function CheckoutButton({ plan, children, className }: { plan: Plan; children: ReactNode; className?: string }) {
+export function CheckoutButton({ plan, children, className }: { plan: BillingPlan; children: ReactNode; className?: string }) {
   const router = useRouter();
   const auth = useAuthAdapter();
   const pro = usePro();
@@ -32,7 +30,7 @@ export function CheckoutButton({ plan, children, className }: { plan: Plan; chil
     setBusy(true);
     try {
       if (!pro.offering) await pro.refresh();
-      const unlocked = await pro.purchasePackage(packageIds[plan]);
+      const unlocked = await pro.purchasePackage(BILLING_PLANS[plan].packageId);
       if (unlocked) router.push("/pricing/success/");
       else setMessage("Checkout finished, but Pro is not active yet. Check again in a minute.");
     } catch (error) {

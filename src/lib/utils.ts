@@ -103,7 +103,7 @@ export function getFriendlyPdfError(error: unknown) {
   return PDF_PROCESSING_ERROR_MESSAGE;
 }
 
-export function downloadBytes(bytes: Uint8Array, filename: string, mimeType: string) {
+export function downloadBytes(bytes: Uint8Array, filename: string, mimeType: string, countUsage = true) {
   const arrayBuffer = bytes.buffer.slice(
     bytes.byteOffset,
     bytes.byteOffset + bytes.byteLength,
@@ -115,7 +115,7 @@ export function downloadBytes(bytes: Uint8Array, filename: string, mimeType: str
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
-  trackCurrentTool();
+  if (countUsage) trackCurrentTool();
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

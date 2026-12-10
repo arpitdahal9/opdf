@@ -7,13 +7,6 @@ import { hasEntitlement, revenueCatBillingProvider, type BillingProvider } from 
 
 const ENTITLEMENT_ID = process.env.NEXT_PUBLIC_RC_ENTITLEMENT_ID || "pro";
 const OFFERING_ID = process.env.NEXT_PUBLIC_RC_OFFERING_ID || "default";
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-
-interface ProCache {
-  isPro: boolean;
-  managementUrl: string | null;
-  updatedAt: number;
-}
 
 interface ProState {
   configured: boolean;
@@ -33,32 +26,6 @@ const emptyState: ProState = {
 };
 const ProContext = createContext<ProState>(emptyState);
 
-function cacheKey(userId: string) {
-  return `pfmpdf:pro:${encodeURIComponent(userId)}`;
-}
-
-function readCache(userId: string): ProCache | null {
-  try {
-    const value = localStorage.getItem(cacheKey(userId));
-    if (!value) return null;
-    const cache = JSON.parse(value) as ProCache;
-    if (typeof cache.isPro !== "boolean" || typeof cache.updatedAt !== "number") return null;
-    return cache;
-  } catch {
-    return null;
-  }
-}
-
-function storeCache(userId: string, customerInfo: CustomerInfo) {
-  const cache: ProCache = {
-    isPro: hasEntitlement(customerInfo, ENTITLEMENT_ID),
-    managementUrl: customerInfo.managementURL ?? null,
-    updatedAt: Date.now(),
-  };
-  try { localStorage.setItem(cacheKey(userId), JSON.stringify(cache)); } catch { /* storage may be disabled */ }
-  return cache;
-}
-
 export function ProProvider({ children, billing = revenueCatBillingProvider }: { children: ReactNode; billing?: BillingProvider }) {
   const auth = useAuthAdapter();
   const [isPro, setIsPro] = useState(false);
@@ -68,10 +35,9 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
   const [error, setError] = useState<string | null>(null);
   const userId = auth.signedIn ? auth.userId : null;
 
-  const applyCustomerInfo = useCallback((customerInfo: CustomerInfo, id: string) => {
-    const cache = storeCache(id, customerInfo);
-    setIsPro(cache.isPro);
-    setManagementUrl(cache.managementUrl);
+  const applyCustomerInfo = useCallback((customerInfo: CustomerInfo) => {
+    setIsPro(hasEntitlement(customerInfo, ENTITLEMENT_ID));
+    setManagementUrl(customerInfo.managementURL ?? null);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -85,11 +51,13 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
         billing.getCustomerInfo(userId),
         billing.getOffering(userId, OFFERING_ID),
       ]);
-      applyCustomerInfo(customerInfo, userId);
+      applyCustomerInfo(customerInfo);
       setOffering(nextOffering);
       return hasEntitlement(customerInfo, ENTITLEMENT_ID);
     } catch {
       setError("We couldn't refresh your Pro status. Please try again.");
+      setIsPro(false);
+      setManagementUrl(null);
       return false;
     } finally {
       setIsLoading(false);
@@ -109,9 +77,9 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
     setError(null);
     await billing.configure(userId);
     const purchasedInfo = await billing.purchase(userId, selectedPackage);
-    applyCustomerInfo(purchasedInfo, userId);
+    applyCustomerInfo(purchasedInfo);
     const latestInfo = await billing.getCustomerInfo(userId);
-    applyCustomerInfo(latestInfo, userId);
+    applyCustomerInfo(latestInfo);
     return hasEntitlement(latestInfo, ENTITLEMENT_ID);
   }, [applyCustomerInfo, billing, offering, userId]);
 
@@ -121,10 +89,9 @@ export function ProProvider({ children, billing = revenueCatBillingProvider }: {
       setIsPro(false); setOffering(null); setManagementUrl(null); setIsLoading(false); setError(null);
       return;
     }
-    const cached = readCache(userId);
-    const cacheFresh = Boolean(cached && Date.now() - cached.updatedAt < CACHE_TTL_MS);
-    setIsPro(Boolean(cacheFresh && cached?.isPro));
-    setManagementUrl(cacheFresh ? cached?.managementUrl ?? null : null);
+    setIsPro(false);
+    setManagementUrl(null);
+    setOffering(null);
     if (!billing.configured) { setIsLoading(false); return; }
     void refresh();
   }, [auth.loaded, billing.configured, refresh, userId]);

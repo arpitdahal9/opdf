@@ -3,17 +3,17 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 
 import { CheckoutButton } from "@/components/pricing/CheckoutButton";
+import { PricingPlanPrice } from "@/components/pricing/PricingPlanPrice";
 import { BreadcrumbSchema } from "@/components/shared/BreadcrumbSchema";
 
 export const metadata: Metadata = {
-  title: "Pricing — Pro & Lifetime | PleaseFixMyPDF.com",
+  title: "Pricing — Pro & One-Time Plans",
   description:
-    "Pro $4/month or $49.95 lifetime. Unlimited operations, batch processing, OCR. No subscription lock-in.",
+    "Compare free and Pro plans for browser-based PDF tools. Localized prices are shown before payment.",
   alternates: { canonical: "https://pleasefixmypdf.com/pricing/" },
   openGraph: {
-    title: "Pricing — Pro & Lifetime | PleaseFixMyPDF.com",
-    description:
-      "Pro $4/month or $49.95 lifetime. Unlimited operations, batch processing, OCR. No subscription lock-in.",
+    title: "Pricing — Pro & One-Time Plans",
+    description: "Compare free and Pro plans for browser-based PDF tools. Localized prices are shown before payment.",
     url: "https://pleasefixmypdf.com/pricing/",
   },
 };
@@ -34,10 +34,8 @@ const freeFeatures = [
 const proFeatures = [
   "Unlimited operations",
   "Batch processing",
-  "OCR (text from scanned PDFs)",
+  "OCR for supported images",
   "100MB max file size",
-  "Advanced e-signatures",
-  "Priority processing",
 ];
 
 export default function PricingPage() {
@@ -49,8 +47,7 @@ export default function PricingPage() {
           <section className="text-center space-y-4">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Pricing</h1>
             <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Start free. Upgrade when you need more. SmallPDF costs $120/year. iLovePDF costs
-              $48/year. We offer $4/month or $49.95 once, forever.
+              Start with the free plan, then choose a monthly subscription or a one-time Pro purchase. The localized price is shown before payment.
             </p>
             <p className="text-center text-sm text-gray-600 dark:text-gray-300">
               Sign in is required for Pro access. Checkout opens securely from this page through RevenueCat.
@@ -61,11 +58,9 @@ export default function PricingPage() {
             {/* Pro monthly */}
             <div className="rounded-2xl border border-border bg-white p-6 dark:border-gray-700 dark:bg-gray-900">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Pro monthly</h2>
-              <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-                $4<span className="text-base font-normal text-gray-500">/month</span>
-              </p>
+              <PricingPlanPrice plan="monthly" />
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Billed monthly. Cancel anytime.
+                Monthly subscription. Manage or cancel through your account.
               </p>
               <ul className="mt-6 space-y-3">
                 {proFeatures.map((f) => (
@@ -83,15 +78,15 @@ export default function PricingPage() {
               </CheckoutButton>
             </div>
 
-            {/* Lifetime — highlighted */}
+            {/* One-time plan — highlighted */}
             <div className="rounded-2xl border-2 border-primary bg-primary/5 p-6 dark:bg-primary/10 relative">
               <span className="absolute -top-3 left-4 bg-primary text-white text-xs font-semibold px-2 py-0.5 rounded">
-                Best value
+                One-time payment
               </span>
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Lifetime</h2>
-              <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">$49.95</p>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Pro one-time</h2>
+              <PricingPlanPrice plan="lifetime" />
               <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                One-time. No recurring fees. About $4.16/month for the first year, then $0 forever.
+                One-time purchase. No recurring fee.
               </p>
               <ul className="mt-6 space-y-3">
                 {proFeatures.map((f) => (
